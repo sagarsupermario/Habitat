@@ -1,0 +1,532 @@
+/* ---- Media controls (video + audio) ---- */
+
+.media-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--color-white);
+}
+
+/* Video: floats over the bottom of the picture, no bar behind it. */
+.media-controls--overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: transparent;
+}
+
+/* The audio readout's light grey disappears against footage, so on video it
+   goes white and sits on a small translucent dark pill for contrast. */
+.media-controls--overlay .media-time {
+  color: var(--ink-light);
+  background-color: var(--time-pill-bg);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--button-radius);
+}
+
+.media-control-button {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border: none;
+  border-radius: var(--button-radius);
+  background-color: var(--color-button-bg);
+  color: var(--color-button-icon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.media-control-button:hover {
+  background-color: var(--color-button-bg-hover);
+}
+
+.media-control-button:disabled {
+  color: var(--color-gray-300);
+  cursor: default;
+}
+
+.media-control-button:disabled:hover {
+  background-color: var(--color-button-bg);
+}
+
+.media-control-button .material-symbols-rounded {
+  font-size: var(--icon-size);
+}
+
+/* Play/pause reads better filled solid rather than outlined. */
+.media-play-button .material-symbols-rounded {
+  font-variation-settings:
+    'FILL' 1,
+    'wght' 300,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+/* Play/pause gets its own circular treatment, matching the video thumbnail's
+   play cue (same shape + size). */
+
+.media-time {
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  color: var(--color-gray-700);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+/* Audio's elapsed/total readout — quieter than the video countdown. */
+.media-time--light {
+  color: var(--color-gray-500);
+  font-variant-numeric: tabular-nums; /* digits keep a fixed width so the text doesn't jitter as it ticks */
+}
+
+.media-scrubber {
+  flex: 1 1 auto;
+  position: relative;
+  height: 4px;
+  border-radius: var(--radius-hair);
+  background-color: var(--color-gray-200);
+  cursor: pointer;
+}
+
+.media-scrubber__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: var(--radius-hair);
+  background-color: var(--color-gray-700);
+}
+
+.media-scrubber__thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-gray-700);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ---- Audio waveform ---- */
+
+/* Bars keep one width and spacing at any card size: a wider card shows
+   more of them (media.js fits as many as the width holds). */
+.audio-waveform {
+  --waveform-bar-width: 4px;
+  --waveform-bar-gap: var(--space-hair);
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--waveform-bar-gap);
+  overflow: hidden;
+  padding: var(--space-3);
+  height: 64px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.audio-waveform__bar {
+  flex: 0 0 var(--waveform-bar-width);
+  border-radius: var(--radius-hair);
+  background-color: var(--color-gray-200);
+}
+
+.audio-waveform__bar--played {
+  background-color: var(--color-gray-700);
+}
+
+/* Audio cards are filled with their colour; the waveform, time and controls
+   row switch to the card's ink (black or white) so they read on top of it. */
+.file-card--audio {
+  background-color: var(--card-color);
+}
+
+.file-card--audio .media-controls {
+  background-color: transparent;
+}
+
+.file-card--audio .audio-waveform__bar {
+  background-color: color-mix(in srgb, var(--card-ink) 30%, transparent);
+}
+
+.file-card--audio .audio-waveform__bar--played {
+  background-color: var(--card-ink);
+}
+
+.file-card--audio .media-time--light {
+  color: color-mix(in srgb, var(--card-ink) 70%, transparent);
+}
+
+/* ---- Markdown card ---- */
+
+/* The headline sits on a band of the card's colour (--card-color, set from
+   JS) in black or white (--card-ink), whichever contrasts more. */
+/* Notes are a fixed 4:3 card: headline band on top, excerpt filling the rest. */
+.file-card--markdown {
+  height: var(--note-card-height);
+}
+
+.file-card--markdown .file-card__content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.markdown-card__title {
+  font-family: var(--font-headline);
+  font-weight: var(--headline-weight);
+  font-size: calc(var(--font-size-h3) * var(--headline-scale));
+  background-color: var(--card-color);
+  color: var(--card-ink);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+.markdown-card__excerpt {
+  margin: var(--space-3) var(--space-4) var(--space-4);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  color: var(--color-gray-700);
+  line-height: 1.5;
+  /* Fills whatever height the card has left below the headline. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  /* Fades the last line to transparent instead of a trailing "…" */
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 1.5em), transparent 100%);
+  mask-image: linear-gradient(to bottom, black calc(100% - 1.5em), transparent 100%);
+}
+
+/* The card's rendered markdown is the full note typography (.markdown-content,
+   below), tightened to suit a small card: smaller headings, less spacing. */
+.markdown-card__excerpt.markdown-content {
+  color: var(--color-gray-700);
+  line-height: 1.5;
+}
+
+.markdown-card__excerpt.markdown-content > :first-child {
+  margin-top: 0;
+}
+
+.markdown-card__excerpt.markdown-content :is(h1, h2, h3, h4, h5, h6) {
+  margin: var(--space-2) 0 var(--space-1);
+  color: var(--color-gray-900);
+}
+
+.markdown-card__excerpt.markdown-content h1 { font-size: calc(var(--font-size-h3) * var(--headline-scale)); }
+.markdown-card__excerpt.markdown-content h2 { font-size: calc(var(--font-size-h4) * var(--headline-scale)); }
+.markdown-card__excerpt.markdown-content :is(h3, h4, h5, h6) { font-size: calc(var(--font-size-body) * var(--headline-scale)); }
+
+.markdown-card__excerpt.markdown-content :is(p, ul, ol, blockquote, pre) {
+  margin-bottom: var(--space-2);
+}
+
+.markdown-card__excerpt.markdown-content blockquote {
+  padding: var(--space-1) var(--space-2);
+}
+
+/* Checklist items ("- [ ] ...") show their checkbox instead of a bullet. */
+.markdown-card__excerpt.markdown-content li:has(> input[type="checkbox"]) {
+  list-style: none;
+  margin-left: calc(var(--space-3) * -1);
+}
+
+/* Links are shown but inert — clicking anywhere on the card opens the note. */
+.markdown-card__excerpt.markdown-content a {
+  pointer-events: none;
+}
+
+/* Full markdown typography (used in the expanded/editable view) */
+.markdown-content {
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  color: var(--color-gray-900);
+  line-height: 1.6;
+}
+
+/* TipTap renders its actual contenteditable as a child .ProseMirror element,
+   not on .markdown-content itself — the default focus ring lands there. */
+.markdown-content .ProseMirror {
+  outline: none;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4,
+.markdown-content h5,
+.markdown-content h6 {
+  font-family: var(--font-headline);
+  font-weight: var(--headline-weight);
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.markdown-content h1 { font-size: calc(var(--font-size-h1) * var(--headline-scale)); }
+.markdown-content h2 { font-size: calc(var(--font-size-h2) * var(--headline-scale)); }
+.markdown-content h3 { font-size: calc(var(--font-size-h3) * var(--headline-scale)); }
+.markdown-content h4 { font-size: calc(var(--font-size-h4) * var(--headline-scale)); }
+.markdown-content h5 { font-size: calc(var(--font-size-h5) * var(--headline-scale)); }
+.markdown-content h6 { font-size: calc(var(--font-size-h6) * var(--headline-scale)); }
+
+.markdown-content p {
+  margin: 0 0 var(--space-3);
+}
+
+.markdown-content strong { font-weight: 700; }
+.markdown-content em { font-style: italic; }
+
+.markdown-content a {
+  color: var(--color-link-green);
+  text-decoration: underline;
+}
+
+.markdown-content blockquote {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--button-radius);
+  border-left: var(--line-strong) solid var(--color-gray-500);
+  background-color: var(--color-gray-200);
+  color: var(--color-gray-900);
+}
+
+.markdown-content blockquote blockquote {
+  margin: var(--space-1) 0 0;
+  border-left-color: var(--color-gray-700);
+  background-color: var(--color-white);
+}
+
+.markdown-content blockquote > *:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-4);
+}
+
+.markdown-content code {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-code);
+  background-color: var(--color-gray-200);
+  border-radius: var(--radius-small);
+  padding: var(--space-hair) var(--space-0);
+}
+
+.markdown-content pre code {
+  display: block;
+  padding: var(--space-3);
+  border-radius: var(--button-radius);
+  overflow-x: auto;
+}
+
+.markdown-content img {
+  width: 100%;
+  border-radius: var(--button-radius);
+}
+
+.markdown-content mark {
+  background-color: var(--color-accent-hover); /* lightened, so dark text reads on it */
+  color: var(--ink-dark);
+  border-radius: var(--radius-hair);
+  padding: 0 var(--space-hair);
+}
+
+.markdown-content hr {
+  border: none;
+  border-top: var(--line) solid var(--line-color);
+  margin: var(--space-4) 0;
+}
+
+.markdown-content ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.markdown-content ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+/* Checklist boxes in the app's dark grey instead of the browser's blue. */
+.markdown-content input[type="checkbox"] {
+  accent-color: var(--color-gray-900);
+}
+
+.markdown-content ul[data-type="taskList"] li > label {
+  margin-top: var(--space-hair);
+}
+
+.markdown-content ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+}
+
+.markdown-content ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--color-gray-500);
+  text-decoration: line-through;
+}
+
+/* Contextual formatting toolbar for in-place markdown editing */
+.format-toolbar[hidden] {
+  display: none;
+}
+
+.format-toolbar {
+  position: fixed; /* viewport-relative, deliberately outside the scrollable markdown wrapper */
+  display: flex;
+  gap: var(--space-hair);
+  padding: var(--space-0);
+  background-color: var(--color-gray-200);
+  border: var(--line) solid var(--line-color-strong);
+  border-radius: var(--button-radius);
+  z-index: 100;
+}
+
+.format-toolbar button {
+  width: 28px;
+  height: var(--chip-height);
+  border: none;
+  border-radius: var(--radius-inner);
+  background: none;
+  color: var(--color-gray-700);
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: var(--compact-title-size);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.format-toolbar button:hover {
+  background-color: var(--color-white);
+}
+
+.format-toolbar button.is-active {
+  background-color: var(--color-gray-700);
+  color: var(--color-white);
+}
+
+/* Bold/Italic/Underline/Strikethrough: Sono, each styled to look like what it does */
+.format-toolbar button[data-action="bold"],
+.format-toolbar button[data-action="italic"],
+.format-toolbar button[data-action="underline"],
+.format-toolbar button[data-action="strike"] {
+  font-family: var(--font-label);
+}
+.format-toolbar button[data-action="bold"] { font-weight: 700; }
+.format-toolbar button[data-action="italic"] { font-style: italic; }
+.format-toolbar button[data-action="underline"] { text-decoration: underline; }
+.format-toolbar button[data-action="strike"] { text-decoration: line-through; }
+
+/* Highlight previews its own effect too, at rest (not just when active) */
+.format-toolbar button[data-action="highlight"] {
+  background-color: var(--color-accent-hover);
+}
+.format-toolbar button[data-action="highlight"].is-active {
+  background-color: var(--color-accent);
+  color: var(--color-off-black);
+}
+
+.format-toolbar__divider {
+  width: 1px;
+  background-color: var(--color-gray-300);
+  margin: var(--space-0) var(--space-hair);
+}
+
+.format-toolbar__dropdown-wrap {
+  position: relative;
+}
+
+.format-toolbar__dropdown-button {
+  width: auto !important;
+  padding: 0 var(--space-1);
+  min-width: 36px;
+}
+
+.format-toolbar__dropdown-menu {
+  position: absolute;
+  top: calc(100% + var(--space-0));
+  left: 0;
+  background-color: var(--color-white);
+  border: var(--line) solid var(--line-color-strong);
+  border-radius: var(--space-1);
+  padding: var(--space-0);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  width: max-content;
+  z-index: 101;
+}
+
+.format-toolbar__dropdown-menu[hidden] {
+  display: none;
+}
+
+.format-toolbar__dropdown-menu button {
+  width: 100%;
+  height: var(--chip-height);
+  border: none;
+  border-radius: var(--radius-inner);
+  background: none;
+  color: var(--color-gray-900);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-label);
+  text-align: left;
+  justify-content: flex-start; /* these are flex buttons — text-align alone has no effect */
+  padding: 0 var(--space-2);
+  cursor: pointer;
+}
+
+.format-toolbar__dropdown-menu button:hover {
+  background-color: var(--color-gray-200);
+}
+
+.format-toolbar__dropdown-menu button.is-active {
+  background-color: var(--color-gray-200);
+  font-weight: 600;
+  color: var(--color-off-black);
+}
+
+/* --- Link dropdown, Notion-style: one input + a live results list --- */
+
+.format-toolbar__link-menu {
+  width: 240px;
+}
+
+.format-toolbar__link-input {
+  width: 100%;
+  height: var(--chip-height);
+  box-sizing: border-box;
+  border: var(--line) solid var(--line-color);
+  border-radius: var(--radius-inner);
+  padding: 0 var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-label);
+  color: var(--color-gray-900);
+  margin-bottom: var(--space-0);
+}
+
+.format-toolbar__link-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.format-toolbar__link-file-row {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400 !important;
+}

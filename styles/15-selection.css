@@ -1,0 +1,120 @@
+/* ===================== Selection ===================== */
+
+/* Selected cards: a dark ring just outside the card. The world is scaled,
+   so the ring is divided by the zoom to stay the same on screen. */
+.file-card-wrapper.is-selected .file-card {
+  outline: calc(var(--selection-ring-width) / var(--canvas-zoom, 1)) solid var(--selection-color);
+  outline-offset: calc(var(--selection-ring-offset) / var(--canvas-zoom, 1));
+}
+
+.list-row.is-selected {
+  outline: var(--selection-ring-width) solid var(--selection-color);
+  outline-offset: calc(var(--selection-ring-offset) * -1 + var(--selection-ring-width));
+}
+
+/* Space held: the whole canvas pans. */
+#canvas-files.is-space-pan,
+#canvas-files.is-space-pan * {
+  cursor: grab !important;
+}
+
+#canvas-files.is-space-pan.is-panning,
+#canvas-files.is-space-pan.is-panning * {
+  cursor: grabbing !important;
+}
+
+/* The lasso: a freeform loop over the whole window, drawn while dragging. */
+.lasso {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20; /* over the canvas, under the toolbar */
+  pointer-events: none;
+  display: none;
+}
+
+.lasso.is-drawing {
+  display: block;
+}
+
+.lasso path {
+  fill: var(--selection-fill);
+  stroke: var(--selection-color);
+  stroke-width: var(--line-stroke);
+  stroke-linejoin: round;
+  stroke-dasharray: 4 4;
+}
+
+/* The bar over a selection: white, like a pop-up; icon buttons inside. */
+.selection-bar {
+  position: fixed;
+  z-index: 30; /* over the canvas and lasso, under panels and the focus view */
+  display: flex;
+  align-items: center;
+  gap: var(--space-hair);
+  padding: var(--space-0);
+  border-radius: var(--button-radius);
+  background-color: var(--color-white);
+  box-shadow: var(--subtle-shadow);
+  transition: opacity var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.selection-bar[hidden] {
+  display: none;
+}
+
+.selection-bar.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.selection-bar__count {
+  padding: 0 var(--space-2) 0 var(--space-1);
+  font-family: var(--font-ui);
+  font-size: var(--compact-title-size);
+  font-weight: normal;
+  color: var(--color-gray-900);
+  white-space: nowrap;
+}
+
+.selection-bar__button {
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-inner); /* nested inside the bar's --space-0 inset */
+  background: none;
+  color: var(--color-button-icon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.selection-bar__button:hover {
+  background-color: var(--color-off-white);
+}
+
+.selection-bar__button .material-symbols-rounded {
+  font-size: var(--icon-size-small);
+}
+
+.selection-bar__divider {
+  width: 1px;
+  height: var(--space-3);
+  margin: 0 var(--space-hair);
+  background-color: var(--color-gray-200);
+}
+
+/* Tag panel (from the selection bar). */
+.tag-panel {
+  width: var(--panel-width-filter);
+}
+
+/* No other tags in the workspace: that row and its label take no space. */
+.tag-panel [hidden] {
+  display: none;
+}
+

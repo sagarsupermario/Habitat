@@ -1,0 +1,569 @@
+/* ---- View layers ---- */
+/* The world's layers, bottom to top: chart structure, frames, cards, List,
+   notes, arrows, drawings, frame names, topics. Layers ignore the pointer themselves (so
+   empty space lassoes); their contents take it. Which layers show depends on
+   .canvas-world[data-view]; switching to or from List cross-fades them.
+   Frames (and their names), notes and drawings are Canvas-only; arrows show
+   in every view. */
+.structure-layer,
+.frame-layer,
+.card-layer,
+.note-layer,
+.arrow-layer,
+.ink-layer,
+.frame-label-layer,
+.topic-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.structure-layer { z-index: 0; }
+.frame-layer { z-index: 1; }
+.card-layer { z-index: 2; } /* its own stacking context: hovered cards still stay under topics */
+/* .list-layer is z-index 3 (List view) */
+.note-layer { z-index: 4; }
+.arrow-layer { z-index: 5; }
+.ink-layer { z-index: 6; }
+.frame-label-layer { z-index: 7; } /* a frame's name reads over what's in it */
+.topic-layer { z-index: 8; }
+
+.card-layer > *,
+.topic-pill {
+  pointer-events: auto;
+}
+
+.card-layer,
+.frame-layer,
+.note-layer,
+.ink-layer,
+.frame-label-layer,
+.topic-layer,
+.list-layer {
+  transition: opacity var(--view-transition-duration) ease, visibility 0s linear 0s;
+}
+
+.canvas-world[data-view="list"] .card-layer,
+.canvas-world:not([data-view="canvas"]) .topic-layer,
+.canvas-world:not([data-view="canvas"]) .frame-layer,
+.canvas-world:not([data-view="canvas"]) .frame-label-layer,
+.canvas-world:not([data-view="canvas"]) .note-layer,
+.canvas-world:not([data-view="canvas"]) .ink-layer,
+.canvas-world:not([data-view="list"]) .list-layer {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--view-transition-duration) ease, visibility 0s linear var(--view-transition-duration);
+}
+
+/* Cards glide to their spots when switching between Canvas, 2×2 and Line. */
+.canvas-world.is-view-transition .file-card-wrapper {
+  transition: left var(--view-transition-duration) var(--view-transition-easing),
+    top var(--view-transition-duration) var(--view-transition-easing);
+}
+
+/* ---- 2×2 / Line chart structure ---- */
+
+/* Hairlines across the whole world, kept 1 screen pixel at any zoom. */
+.chart-axis {
+  position: absolute;
+  background-color: var(--structure-line);
+}
+
+.chart-axis--horizontal {
+  left: 0;
+  width: 100%;
+  top: 50%;
+  height: calc(1px / var(--canvas-zoom, 1));
+  transform: translateY(-50%);
+}
+
+.chart-axis--vertical {
+  top: 0;
+  height: 100%;
+  left: 50%;
+  width: calc(1px / var(--canvas-zoom, 1));
+  transform: translateX(-50%);
+}
+
+/* Screen-fixed: axis end labels, pinned to the edges (see chart-view.js). */
+.view-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.axis-label {
+  position: absolute;
+  pointer-events: auto;
+  padding: 0 var(--space-1);
+  border-radius: var(--space-1);
+  background-color: var(--structure-label-bg);
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  line-height: 20px;
+  color: var(--structure-label);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.axis-label--left { transform: translateY(-50%); }
+.axis-label--right { transform: translate(-100%, -50%); }
+.axis-label--top { transform: translateX(-50%); }
+.axis-label--bottom { transform: translate(-50%, -100%); }
+
+.axis-label[contenteditable="true"] {
+  outline: none;
+  cursor: text;
+  background-color: var(--color-white);
+  color: var(--color-gray-900);
+}
+
+/* ---- Topics (Canvas view) ---- */
+
+/* Centred on its saved point; the 2×2's axis-label type on the frames'
+   tint (--frame-bg), low contrast so it marks an area without competing
+   with the cards beneath it.
+   The same size on screen at any zoom (scaled by 1 / zoom). */
+.topic-pill {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(calc(1 / var(--canvas-zoom, 1)));
+  padding: 0 var(--space-1);
+  border-radius: var(--space-1);
+  background-color: var(--frame-bg);
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  line-height: 20px;
+  color: var(--structure-label);
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  cursor: grab;
+}
+
+.topic-pill.is-selected {
+  box-shadow: 0 0 0 1px var(--structure-line);
+}
+
+.topic-pill[contenteditable="true"] {
+  outline: none;
+  cursor: text;
+  user-select: text;
+  background-color: var(--color-white); /* as an axis label being renamed */
+  color: var(--color-gray-900);
+}
+
+/* ---- List view ---- */
+
+/* Top-level groups sit side by side as columns (Ungrouped first, "+ Group"
+   last); inside a column, rows and sub-groups stack. */
+.list-layer {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--list-column-gap);
+  padding-bottom: var(--space-6);
+}
+
+.list-layer > .list-group {
+  flex: none;
+  width: var(--list-column-width);
+}
+
+.list-layer > .text-button {
+  flex: none;
+  height: var(--button-size);
+}
+
+.list-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.list-group.is-dragging {
+  opacity: 0.4;
+}
+
+/* Group headings are structure: quiet grey text, no box until hovered. */
+.list-group__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--button-size);
+  padding: 0 var(--space-1);
+  border-radius: var(--button-radius);
+  font-family: var(--font-label);
+  font-size: var(--font-size-body);
+  color: var(--structure-label);
+  user-select: none;
+  cursor: grab;
+  transition: background-color var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.list-group__header--ungrouped {
+  cursor: default;
+}
+
+.list-group__header:hover,
+.list-group__header.is-selected,
+.list-group__header.is-drop-target {
+  background-color: var(--topic-bg);
+}
+
+.list-group__chevron {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--structure-label);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.list-group__chevron .material-symbols-rounded {
+  font-size: var(--icon-size-small);
+}
+
+.list-group__name[contenteditable="true"] {
+  outline: none;
+  cursor: text;
+  user-select: text;
+  color: var(--color-gray-900);
+}
+
+.list-group__count {
+  font-size: var(--font-size-label);
+  color: var(--structure-line);
+}
+
+/* Nested contents, with a faint tree line down the left. */
+.list-group__children {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: var(--line) solid var(--structure-line);
+}
+
+.list-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--card-radius);
+  background-color: var(--color-white);
+  user-select: none;
+  cursor: pointer;
+}
+
+.list-row.is-dragging {
+  opacity: 0.4;
+}
+
+.list-row.is-filtered-out::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: var(--filtered-out-overlay);
+}
+
+.list-preview {
+  position: relative;
+  flex: 0 0 var(--list-preview-size);
+  height: var(--list-preview-size);
+  overflow: hidden;
+  border-radius: var(--button-radius);
+  background-color: var(--color-off-white);
+}
+
+.list-preview img,
+.list-preview video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.list-preview--audio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--card-color);
+}
+
+.list-preview--markdown {
+  display: flex;
+  flex-direction: column;
+}
+
+.list-preview__band {
+  flex: 0 0 var(--space-4);
+  background-color: var(--card-color);
+}
+
+.list-preview__text {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--space-1);
+  font-family: var(--font-label);
+  font-size: var(--compact-detail-size);
+  line-height: 1.4;
+  color: var(--color-gray-700);
+  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent);
+  mask-image: linear-gradient(to bottom, black 60%, transparent);
+}
+
+.list-row__details {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.list-row__title {
+  font-family: var(--font-headline);
+  font-weight: var(--headline-weight);
+  font-size: calc(var(--font-size-h4) * var(--headline-scale));
+  color: var(--color-gray-900);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.list-row__meta {
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  line-height: 1.6;
+  color: var(--color-gray-500);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.list-row__description {
+  margin-top: var(--space-1);
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+  color: var(--color-gray-700);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Where a dragged row or group will land: a horizontal line between rows, or
+   a vertical one between columns (.is-vertical). */
+.list-drop-line {
+  position: absolute;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: var(--radius-hair);
+  background-color: var(--structure-label);
+  pointer-events: none;
+}
+
+.list-drop-line.is-vertical {
+  width: 2px;
+  margin-top: 0;
+  margin-left: -1px;
+}
+
+.list-drop-line[hidden] {
+  display: none;
+}
+
+/* ---- View menu (above the minimap) ---- */
+
+.view-menu {
+  position: fixed;
+  right: var(--controls-padding);
+  bottom: calc(var(--controls-padding) + var(--minimap-height) + var(--space-1));
+  z-index: 30;
+  min-width: var(--view-menu-width);
+  padding: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--button-radius);
+  background-color: var(--color-white);
+  box-shadow: var(--subtle-shadow);
+  opacity: 0;
+  transform: translateY(var(--space-1)) scale(0.98);
+  transform-origin: bottom right;
+  transition: opacity var(--overlay-anim-duration) var(--overlay-anim-easing),
+    transform var(--overlay-anim-duration) var(--overlay-anim-easing);
+}
+
+.view-menu.is-open {
+  opacity: 1;
+  transform: none;
+}
+
+.view-menu__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--button-size);
+  padding: 0 var(--space-1);
+  border: none;
+  border-radius: var(--space-1);
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  color: var(--color-gray-900);
+  text-align: left;
+  cursor: pointer;
+}
+
+.view-menu__row:hover {
+  background-color: var(--color-off-white);
+}
+
+.view-menu__row--secondary {
+  color: var(--color-gray-500);
+}
+
+.view-menu__icon {
+  width: var(--icon-size-small);
+  font-size: var(--icon-size-small);
+  color: var(--color-gray-700);
+}
+
+.view-menu__label {
+  flex: 1 1 auto;
+}
+
+.view-menu__hint {
+  color: var(--color-gray-500);
+}
+
+.view-menu__check {
+  width: var(--icon-size-small);
+  font-size: var(--icon-size-small);
+  color: var(--color-gray-900);
+}
+
+.view-menu__divider {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background-color: var(--color-gray-200);
+}
+
+/* ---- Minimap (bottom-right) ---- */
+/* The whole world in miniature; the dot is the centre of your view, smaller
+   when zoomed in and larger when zoomed out. Click or drag it to jump. */
+#minimap {
+  position: fixed;
+  right: var(--controls-padding);
+  bottom: var(--controls-padding);
+  z-index: 10;
+  width: var(--minimap-width);
+  height: var(--minimap-height);
+  overflow: hidden;
+  border-radius: var(--button-radius);
+  background-color: var(--color-button-bg);
+  cursor: pointer;
+}
+
+#minimap[hidden] {
+  display: none;
+}
+
+.minimap__glyph {
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* above the position dot */
+  pointer-events: none;
+  color: var(--minimap-glyph);
+}
+
+.minimap__glyph svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.minimap__dot {
+  position: absolute;
+  border-radius: 50%;
+  background-color: var(--color-gray-700);
+  pointer-events: none;
+}
+
+/* Out of flow (absolute) so revealing it never shifts the card or its
+   neighbours; same width as the card it sits under. */
+.file-card__caption {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  margin-top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.file-card-wrapper:hover .file-card__caption {
+  opacity: 1;
+}
+
+.file-card__caption-title {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--font-size-label);
+  color: var(--color-gray-900);
+}
+
+.file-card__caption-meta {
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  color: var(--color-gray-500);
+}
+
+.file-card {
+  position: relative;
+  /* Keeps z-indexes inside the card (video controls, the filtered-out
+     overlay) from painting over other cards that overlap it. */
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--card-radius); /* no stroke — cards sit directly on the canvas */
+  overflow: hidden;
+  background-color: var(--color-white);
+}
+
+.file-card__content {
+  flex: 1 1 auto;
+  position: relative;
+  background-color: var(--color-white);
+}
+
+/* Image / GIF / video content hugs its scaled-to-fit dimensions */
+.file-card--media .file-card__content img,
+.file-card--media .file-card__content video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* box is pre-sized to the scaled aspect ratio, so this never crops */
+}
+
+.file-card--audio,
+.file-card--markdown {
+  width: var(--card-fixed-width);
+}

@@ -1,0 +1,29 @@
+/* ===================== Organize: extras and what it reads ===================== */
+
+/* Settings → AI: a horizontal rule before the feature switches. */
+.settings-divider--horizontal {
+  flex: 0 0 1px;
+  height: 1px;
+  margin: var(--space-1) 0;
+}
+
+.feature-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.feature-toggles > .ui-label:not(:first-child) {
+  margin-top: var(--space-2);
+}
+
+.organize-panel__arrange[hidden] {
+  display: none;
+}
+
+/* The preview pop-up's line of extras ("3 connections · 4 resized"). */
+.organize-preview__extras {
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  color: var(--color-gray-700);
+}

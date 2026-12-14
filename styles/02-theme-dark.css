@@ -1,0 +1,27 @@
+/* ===================== Dark theme ===================== */
+/* Settings → Appearance sets <html data-theme="light|dark"> (src/ui/theme.js;
+   "System" resolves to one of the two). Dark mode flips the neutral scale:
+   what was white (cards, panels) becomes the darkest surfaces, and what was
+   near-black (strong text) becomes near-white — so everything built on these
+   tokens follows without its own dark rules. Card colours, the accent light blue and
+   the fixed inks above stay the same in both themes. */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark; /* native controls: selects, checkboxes, scroll bars */
+  --color-black: #F2F2F2;
+  --color-off-black: #E6E6E6;
+  --color-gray-900: #D9D9D9;
+  --color-gray-700: #A6A6A6;
+  --color-gray-500: #7A7A7A;
+  --color-gray-300: #4A4A4A;
+  --color-gray-200: #2E2E2E;
+  --color-off-white: #161616; /* the canvas */
+  --color-white: #222222;     /* cards, panels, pop-ups */
+  --color-link-green: #2dbc94;
+  --color-button-bg-hover: #3A3A3A; /* hover lightens, as it does in light mode */
+  --overlay-scrim: rgba(22, 22, 22, 0.5);
+  --subtle-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}

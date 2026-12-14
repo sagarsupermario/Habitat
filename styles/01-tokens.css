@@ -1,0 +1,201 @@
+:root {
+  /* ===== Palette ===== */
+  --color-black: #0A0A0A;
+  --color-off-black: #141414;
+  --color-gray-900: #404040; /* Very Dark Gray */
+  --color-gray-700: #6e6e6e; /* Dark Gray */
+  --color-gray-500: #a5a5a5; /* Gray */
+  --color-gray-300: #C7C7C2; /* Light Gray */
+  --color-gray-200: #dfdfdf; /* Very Light Gray */
+  --color-off-white: #f2f2f2;
+  --color-white: #FFFFFF;
+
+  /* The accent: the logo, selection, highlights (Organize has its own,
+     --color-organize, below). */
+  --color-accent: #97d9e8;
+  --color-accent-hover: color-mix(in srgb, var(--color-accent) 40%, #FFFFFF); /* the light blue, lightened */
+  --color-link-green: #2dbc94;
+
+  /* Organize: its shimmer while it works (styles/10-organize.css). */
+  --color-organize: #B5FFC2;
+
+  /* Fixed inks — the same in light and dark mode. For text on card colours
+     (picked per colour in src/cards/card-colors.js), on video, and on the
+     highlight, where the background doesn't change with the theme. */
+  --ink-dark: #0A0A0A;
+  --ink-light: #FFFFFF;
+
+  /* Card colours — a note's headline band, an audio card's fill. Assigned
+     per file in src/cards/card-colors.js, which also picks black or white text
+     for contrast. Add/remove colours here and in its PALETTE_TOKENS list. */
+  --color-card-purple: #B270FF;
+  --color-card-amber: #FFAB00;
+  --color-card-pink: #FFA6D9;
+  --color-card-yellow: #FFE600;
+  --color-card-lime: #C2EE2E;
+  --color-card-orange: #FF5200;
+
+  /* Canvas */
+  --color-canvas-bg: var(--color-off-white);
+
+  /* Standard icon buttons (toolbar + inline media controls) */
+  --color-button-bg: var(--color-gray-200);
+  --color-button-bg-hover: var(--color-white);
+  --color-button-icon: var(--color-gray-700);
+
+  /* Logo button */
+  /* The logo button's picture (assets/logo-mark.jpg: the bird from Carel
+     Fabritius's The Goldfinch, 1654, public domain), filling the button; the
+     accent shows while it loads. (The app icon is the
+     "h", assets/logo.png → build/icon.icns.) Path relative to
+     dist/styles.css, where this ends up. */
+  --logo-image: url('../assets/logo-mark.jpg');
+  --color-logo-bg: var(--color-accent);
+
+  /* ===== Spacing scale ===== */
+  --space-1: 6px;
+  --space-2: 12px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  /* Below the scale, for tight insides only: between an icon and its text,
+     between buttons in a bar, a bar's inset around them. */
+  --space-hair: 2px;
+  --space-0: 4px;
+
+  /* ===== Typography ===== */
+  --font-headline: 'Petrona', Georgia, serif; /* larger headings — Google Font, Georgia as fallback while it loads */
+  /* Petrona's cap-height is 0.641em vs Helvetica Neue's 0.714em (x-height 0.443 vs 0.517), so at the same font-size it reads smaller. 0.714/0.641 ≈ 1.11 — applied to every headline size so they match. */
+  --headline-scale: 1.12;
+  --headline-weight: 450; /* Petrona regular everywhere it's used */
+  --font-ui: 'Helvetica Neue', Arial, sans-serif;    /* body and UI text — system font, no web load */
+  --font-label: 'Helvetica Neue', Arial, sans-serif; /* small captions/labels — same face for now, kept separate so they can diverge */
+  --font-mono: 'Sono', monospace;                     /* code only */
+
+  /* Markdown heading scale */
+  --font-size-h1: 24px;
+  --font-size-h2: 20px;
+  --font-size-h3: 18px;
+  --font-size-h4: 16px;
+  --font-size-h5: 14px;
+  --font-size-h6: 13px;
+  --font-size-body: 14px;
+  --font-size-code: 12px;
+  --font-size-label: 12px;
+
+  /* ===== Button geometry ===== */
+  --button-size: 32px;
+  --button-radius: 12px;
+  /* The other corners, all derived or fixed here:
+     inner — a button nested in a bar's --space-0 inset (12 − 4 = 8px)
+     small — inline code, small marks · hair — highlights, thin bars · pill — fully round ends */
+  --radius-inner: calc(var(--button-radius) - var(--space-0));
+  --radius-small: 4px;
+  --radius-hair: 2px;
+  --radius-pill: 999px;
+  /* Line weights: hairlines (dividers, input edges), drawn lines (arrows,
+     lasso), strong lines (focus rings, pins, quote bars). */
+  --line: 1px;
+  --line-stroke: 1.5px;
+  --line-strong: 2px;
+  /* Hairline greys: dividers inside panels; edges of inputs and menus. */
+  --line-color: var(--color-gray-200);
+  --line-color-strong: var(--color-gray-300);
+  --icon-size: 24px;
+  --icon-size-small: 20px;  /* icons in bars, menus, docks */
+  --icon-size-xs: 16px;     /* × on tags, small badges */
+  --icon-size-xxs: 14px;    /* inside pills and counts */
+  /* Small controls: chips (tags, feature chips, small buttons) and round
+     badges (remove ×, swatches, numbered markers). */
+  --chip-height: 28px;
+  --badge-size: 20px;
+
+  /* Controls container */
+  --controls-padding: var(--space-2);
+  --controls-gap: var(--space-2);
+
+  /* ===== Interaction ===== */
+  --hover-transition-duration: 150ms;
+  --hover-transition-easing: ease-out;
+  --focus-outline-color: var(--color-button-icon);
+
+  /* ===== File cards ===== */
+  --card-radius: 16px;
+  --card-max-dimension: 400px;
+  --card-fixed-width: 400px;
+
+  /* ===== Focus overlay / side panel ===== */
+  --overlay-blur: 24px;
+  --overlay-scrim: color-mix(in srgb, var(--color-canvas-bg) 50%, transparent); /* the canvas grey at 50% — lightens instead of darkens */
+  --side-panel-width: 88vw;
+  /* How much of the details panel is visible at rest, before any scrolling:
+     just its handle, with the down arrow centred in it. */
+  --side-panel-peek: 80px;
+  /* Dark translucent backing for text drawn over video footage. */
+  --time-pill-bg: rgba(23, 24, 22, 0.55);
+  --overlay-anim-duration: 220ms;
+  --overlay-anim-easing: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots slightly before settling — snappier than a plain ease-out */
+
+  /* A quiet grey elevation shadow — used in place of a stroke wherever a
+     floating element needs to lift off the canvas without a hard edge. */
+  --subtle-shadow: 0 1px 4px rgba(66, 67, 64, 0.08);
+  /* Selection (selection.js, lasso.js): the ring around selected cards and
+     rows, and the lasso's line and faint fill. */
+  --selection-color: var(--color-accent);
+  --selection-ring-width: 2px;   /* on screen, at any zoom */
+  --selection-ring-offset: 3px;
+  --selection-fill: color-mix(in srgb, var(--selection-color) 6%, transparent);
+
+  /* ===== Canvas ===== */
+  /* Same 4:3 shape as the canvas world (WORLD in src/canvas.js). */
+  --minimap-width: 64px;
+  --minimap-height: 48px;
+  --minimap-glyph: var(--color-gray-300); /* the view symbol: one step darker than the box */
+
+  /* ===== Views (Canvas, 2×2, Line, List) ===== */
+  /* Structure stays low contrast so the cards take visual priority. */
+  --structure-line: var(--color-gray-300);   /* axis lines, tree lines */
+  --structure-label: var(--color-gray-500);  /* axis labels, topics, group names */
+  --structure-label-bg: color-mix(in srgb, var(--color-canvas-bg) 80%, transparent);
+  --topic-bg: var(--color-gray-200);
+  --view-transition-duration: 450ms;         /* matches VIEW_TRANSITION_MS in src/views/index.js */
+  --view-transition-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --view-menu-width: 200px;
+  --list-column-width: 440px;                /* each top-level group is a column this wide */
+  --list-column-gap: var(--space-4);
+  --list-preview-size: 96px;
+  /* Blur band around image, audio and note cards (see .file-card-wrapper--image::before). */
+  --card-halo-size: 24px; /* how far out it reaches */
+  --card-halo-blur: 24px; /* blur strength at the card's edge */
+
+  /* ===== Panels ===== */
+  --panel-width-add: 560px;
+  --panel-width-workspace: 440px;
+  --panel-width-filter: 320px;
+  --panel-width-browse: min(880px, calc(100vw - var(--space-2) * 2));
+  --browse-tile-size: 140px;
+  --segment-inset: 3px; /* grey gap around the white selection in segmented switches */
+  --panel-width-organize: 440px;
+  --panel-width-settings: 520px; /* sidebar + divider + a 360px details column */
+  --panel-width-settings-wide: min(680px, calc(100vw - var(--space-2) * 2)); /* Sources: a column of boxes, a key box beside a source */
+  --settings-nav-width: 128px;
+  --organize-preview-width: 400px;
+
+  /* Note cards: --card-fixed-width wide, this tall (4:3). */
+  --note-card-height: 300px;
+
+  /* Laid over cards the current filters leave out. */
+  --filtered-out-overlay: color-mix(in srgb, var(--color-off-white) 80%, transparent);
+  --add-panel-content-height: calc(var(--space-6) * 4); /* note editor / drop zone */
+
+  /* ===== Pop-ups ===== */
+  --toast-max-width: 320px;
+  /* Compact file rows — pop-ups (File added, files saved…) and Search's
+     results share these: a small preview, a dark title, grey details. */
+  --toast-preview-size: 36px;
+  --toast-mini-size: 30px;
+  --compact-title-size: 13px;
+  --search-width: 360px; /* the expanded search bar and its results, the same width */
+  --compact-detail-size: 11px;
+}

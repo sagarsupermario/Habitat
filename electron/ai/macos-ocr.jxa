@@ -1,0 +1,35 @@
+// Reads the text in an image or PDF with macOS's own Vision framework —
+// on this computer, no downloads. Run by electron/ai/reading.js:
+//   osascript -l JavaScript macos-ocr.jxa <file>
+// PDFs give their text layer when they have one ("pdf-no-text" when they
+// don't, so a scanned PDF's page image can be read instead).
+ObjC.import('Foundation');
+ObjC.import('Vision');
+ObjC.import('PDFKit');
+
+function recognise(url) {
+  const handler = $.VNImageRequestHandler.alloc.initWithURLOptions(url, $({}));
+  const request = $.VNRecognizeTextRequest.alloc.init;
+  request.recognitionLevel = 0; // accurate
+  request.usesLanguageCorrection = true;
+  if (!handler.performRequestsError($([request]), null)) return '';
+  const results = request.results;
+  const lines = [];
+  for (let i = 0; i < results.count; i += 1) {
+    const top = results.objectAtIndex(i).topCandidates(1);
+    if (top.count) lines.push(top.objectAtIndex(0).string.js);
+  }
+  return lines.join('\n');
+}
+
+function run(argv) {
+  const file = argv[0];
+  const url = $.NSURL.fileURLWithPath(file);
+  if (/\.pdf$/i.test(file)) {
+    const doc = $.PDFDocument.alloc.initWithURL(url);
+    if (doc.isNil()) return '';
+    const text = doc.string.isNil() ? '' : doc.string.js;
+    return text.replace(/\s+/g, ' ').trim().length > 20 ? text : 'pdf-no-text';
+  }
+  return recognise(url);
+}

@@ -1,0 +1,24 @@
+/* Habitat's styles, bundled in this order by build.js into dist/styles/.
+   The order is the cascade: later files win ties, so keep it as is —
+   add a new file where its rules belong in the sequence. */
+
+@import './01-tokens.css'; /* Design tokens: palette, spacing, type, corners, lines, sizes */
+@import './02-theme-dark.css'; /* Dark theme: the tokens redefined */
+@import './03-base.css'; /* Page and canvas basics */
+@import './04-toolbar.css'; /* Toolbar buttons around the canvas */
+@import './05-cards.css'; /* File cards: frame, caption, halo */
+@import './06-views.css'; /* View layers, 2×2 / Line structure, topics, List view, view menu, minimap */
+@import './07-card-content.css'; /* Inside cards: media controls, audio waveform, markdown */
+@import './08-focus.css'; /* Focus overlay (an opened file) */
+@import './09-panels.css'; /* Anchored panel, shared building blocks, Add / Workspace / Filter panels */
+@import './10-organize.css'; /* Organize panel, running shimmer, Settings panel, preview pop-up */
+@import './11-linked-cards.css'; /* Linked items, PDF and link cards, opened PDF / link, Add → Link */
+@import './12-save-browse.css'; /* Save menu, Browse panel */
+@import './13-popups.css'; /* Pop-ups (bottom-left), Search bar */
+@import './14-side-panel.css'; /* Side panel (details) and File info */
+@import './15-selection.css'; /* Selection rings, lasso, selection bar */
+@import './16-annotations.css'; /* Frames, sticky notes, arrows, drawings, canvas menu, comments */
+@import './17-resize.css'; /* Card resize corner */
+@import './18-organize-extras.css'; /* Organize: extras and what it reads */
+@import './19-browse-sources.css'; /* Browse: media, categories, sources */
+@import './20-embeds.css'; /* YouTube / Vimeo players */

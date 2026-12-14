@@ -1,0 +1,294 @@
+/* ===================== Pop-ups (bottom-left) ===================== */
+
+/* Bottom centre; above the drawing dock while it's open. */
+#toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-2);
+  transform: translateX(-50%);
+  z-index: 60; /* above the panel backdrop and focus overlay */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+body:has(.ink-dock:not([hidden])) #toast-region {
+  bottom: calc(var(--controls-padding) + var(--button-size) + var(--space-0) * 2 + var(--space-2));
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: var(--toast-max-width);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  background-color: var(--color-white);
+  border-radius: var(--button-radius);
+  box-shadow: var(--subtle-shadow);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(var(--space-1));
+  transition: opacity var(--overlay-anim-duration) var(--overlay-anim-easing),
+    transform var(--overlay-anim-duration) var(--overlay-anim-easing);
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.toast__eyebrow,
+.toast__detail {
+  font-family: var(--font-label);
+  font-size: var(--compact-detail-size);
+  color: var(--color-gray-500);
+}
+
+.toast__title {
+  font-family: var(--font-ui);
+  font-size: var(--compact-title-size);
+  font-weight: 600;
+  color: var(--color-gray-900);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Messages about something you did ("Undo Move", "3 files moved to Trash"):
+   grey and regular weight, so they read as feedback rather than content.
+   File titles stay dark and bold. */
+.toast__title--action {
+  font-weight: normal;
+  color: var(--color-gray-700);
+}
+
+.toast__eyebrow,
+.toast__detail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.toast-tile {
+  flex: 0 0 auto;
+  overflow: hidden;
+  background-color: var(--color-off-white);
+}
+
+.toast-tile img,
+.toast-tile video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.toast-tile--icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-button-bg);
+  color: var(--color-gray-700);
+}
+
+.toast-tile--single {
+  width: var(--toast-preview-size);
+  height: var(--toast-preview-size);
+  border-radius: var(--space-1);
+}
+
+/* Batch preview: up to two mini cards; the second sits behind, nudged right and tilted. */
+.toast-stack {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--toast-preview-size);
+  height: var(--toast-preview-size);
+}
+
+.toast-tile--mini {
+  position: absolute;
+  left: 0;
+  top: calc((var(--toast-preview-size) - var(--toast-mini-size)) / 2);
+  width: var(--toast-mini-size);
+  height: var(--toast-mini-size);
+  border-radius: var(--space-1);
+  box-shadow: var(--subtle-shadow);
+}
+
+.toast-tile--behind {
+  transform: translateX(calc(var(--toast-preview-size) - var(--toast-mini-size))) rotate(8deg);
+}
+
+.toast-tile--mini .material-symbols-rounded {
+  font-size: var(--icon-size-small);
+}
+
+/* ---- Search: inline-expanding bar, not a dropdown panel ---- */
+
+.search-bar {
+  width: var(--button-size);
+  height: var(--button-size);
+  box-sizing: border-box;
+  border-radius: var(--button-radius);
+  background-color: var(--color-button-bg);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: width var(--overlay-anim-duration) var(--overlay-anim-easing),
+    box-shadow var(--overlay-anim-duration) var(--overlay-anim-easing),
+    background-color var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.search-bar:hover {
+  background-color: var(--color-button-bg-hover);
+}
+
+.search-bar.is-expanded {
+  width: var(--search-width);
+  background-color: var(--color-white);
+  box-shadow: var(--subtle-shadow);
+  cursor: default;
+}
+
+.search-bar.is-expanded:hover {
+  background-color: var(--color-white);
+}
+
+.search-bar__icon {
+  flex: 0 0 auto;
+  width: var(--button-size);
+  height: var(--button-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--icon-size);
+  color: var(--color-button-icon);
+  pointer-events: none;
+}
+
+.search-bar__input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  border: none;
+  background: none;
+  outline: none;
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  color: var(--color-gray-900);
+  padding: 0;
+  opacity: 0;
+  transition: opacity var(--overlay-anim-duration) var(--overlay-anim-easing);
+}
+
+.search-bar.is-expanded .search-bar__input {
+  width: auto;
+  opacity: 1;
+  padding-right: var(--space-2);
+}
+
+.search-results {
+  /* List view's preview tiles, at the pop-ups' preview size. */
+  --list-preview-size: var(--toast-preview-size);
+  position: fixed;
+  z-index: 41;
+  width: var(--search-width);
+  background-color: var(--color-white);
+  border-radius: var(--card-radius);
+  box-shadow: var(--subtle-shadow);
+  padding: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  max-height: min(480px, 70vh);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.search-results[hidden] {
+  display: none;
+}
+
+/* Styled like the File added pop-up: preview, then title over author · date. */
+.search-results__row {
+  width: 100%;
+  flex: 0 0 auto;
+  border: none;
+  border-radius: var(--button-radius);
+  background: none;
+  padding: var(--space-1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.search-results__row:hover {
+  background-color: var(--color-off-white);
+}
+
+/* The pop-up tile's corners; tiles this small show just a note's colour
+   band, an audio play button or a link icon — no text. */
+.search-results .list-preview {
+  border-radius: var(--space-1);
+}
+
+.search-results .list-preview__text {
+  display: none;
+}
+
+.search-results .list-preview .media-control-button {
+  transform: scale(0.75);
+}
+
+.search-results__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+}
+
+.search-results__title {
+  font-family: var(--font-ui);
+  font-size: var(--compact-title-size);
+  font-weight: 600;
+  color: var(--color-gray-900);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-results__meta {
+  font-family: var(--font-label);
+  font-size: var(--compact-detail-size);
+  color: var(--color-gray-500);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The part that matched what was typed: underlined (titles are already dark
+   and bold, like the pop-ups'); in the grey details it's also darkened. */
+.search-results__match {
+  text-decoration: underline;
+  text-decoration-color: var(--color-gray-500);
+  text-underline-offset: 2px;
+}
+
+.search-results__meta .search-results__match {
+  color: var(--color-gray-900);
+}

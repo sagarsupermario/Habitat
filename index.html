@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habitat</title>
+  <!-- What the page may load (electron/security.js has the rest):
+       scripts and workers only from Habitat itself; styles and fonts from
+       here and Google Fonts; media, previews and fetches from local files
+       and the web (linked items, Browse); frames for PDFs and the
+       YouTube/Vimeo players. No plugins objects, no <base>, no forms. -->
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self';
+             worker-src 'self' blob:;
+             style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src 'self' https://fonts.gstatic.com data:;
+             img-src 'self' file: data: blob: https: http:;
+             media-src 'self' file: data: blob: https: http:;
+             connect-src 'self' file: data: blob: https: http:;
+             frame-src 'self' file: https:;
+             object-src 'none';
+             base-uri 'none';
+             form-action 'none'"
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <!-- FILL requested as a range (0..1), not a fixed value, so CSS
+       font-variation-settings can actually toggle it per icon (e.g. the
+       filled play/pause glyph) — a single pinned value serves a static
+       instance that ignores font-variation-settings entirely. -->
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,300,0..1,0"
+  />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Sono:wght@400;500&display=swap"
+  />
+
+  <!-- Bundled by build.js from styles/ -->
+  <link rel="stylesheet" href="dist/styles.css" />
+</head>
+<body>
+  <main id="canvas" aria-label="Canvas">
+    <div id="canvas-files"></div>
+  </main>
+  <div id="controls" role="toolbar" aria-label="Tools"></div>
+  <div id="top-center-controls" role="toolbar" aria-label="Add"></div>
+  <div id="top-right-controls" role="toolbar" aria-label="Search and filter"></div>
+  <div id="bottom-left-controls" role="toolbar" aria-label="Organize"></div>
+
+  <!-- Focus-mode overlay: backdrop + a natively scrollable area holding the
+       centered media and the metadata panel beneath it — scrolling it is
+       what reveals the panel, rather than a hand-rolled drag on the panel
+       itself, so the media and panel move together for free. -->
+  <div id="focus-overlay" hidden>
+    <div id="focus-backdrop"></div>
+    <div id="focus-scroll">
+      <div id="focus-stage"></div>
+      <aside id="side-panel"></aside>
+    </div>
+  </div>
+
+  <!-- Anchored panel (Add / Search) + its own blurred backdrop — a dropdown
+       below a top-row button, distinct from the focus-overlay above, which
+       is for viewing/editing a file that already exists. -->
+  <div id="panel-backdrop" hidden></div>
+  <div id="anchored-panel" hidden></div>
+
+  <!-- Bundled by esbuild (build.js) from scripts.js + its npm imports (TipTap, marked) -->
+  <script src="dist/bundle.js"></script>
+</body>
+</html>

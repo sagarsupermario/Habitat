@@ -1,0 +1,8 @@
+{
+  "image": { "label": "Image", "icon": "image", "extensions": [".jpg", ".jpeg", ".gif", ".png"] },
+  "video": { "label": "Video", "icon": "movie", "extensions": [".mov", ".mp4", ".webm", ".ogv"] },
+  "audio": { "label": "Audio", "icon": "music_note", "extensions": [".mp3", ".wav", ".m4a", ".ogg", ".oga"] },
+  "markdown": { "label": "Note", "icon": "description", "extensions": [".md"] },
+  "pdf": { "label": "PDF", "icon": "picture_as_pdf", "extensions": [".pdf"] },
+  "link": { "label": "Link", "icon": "link", "extensions": [".webloc", ".url"] }
+}

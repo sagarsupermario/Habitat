@@ -1,0 +1,54 @@
+/* ---- Card resize corner (canvas.js addResizeHandle) ---- */
+
+/* An invisible grab zone over the card's bottom-right corner — only the
+   cursor shows it. Sized for the screen at any zoom. */
+:root {
+  --card-resize-size: 16px;
+}
+
+.card-resize {
+  position: absolute;
+  right: calc(var(--card-resize-size) / var(--canvas-zoom, 1) * -0.4);
+  bottom: calc(var(--card-resize-size) / var(--canvas-zoom, 1) * -0.4);
+  z-index: 4;
+  width: calc(var(--card-resize-size) / var(--canvas-zoom, 1));
+  height: calc(var(--card-resize-size) / var(--canvas-zoom, 1));
+  cursor: nwse-resize;
+}
+
+.file-card-wrapper.is-resizing,
+.file-card-wrapper.is-resizing * {
+  cursor: nwse-resize !important;
+}
+
+/* Not while dragging the card, nor in pen mode. */
+.file-card-wrapper.is-dragging .card-resize,
+#canvas-files[data-ink-tool="pen"] .card-resize,
+#canvas-files[data-ink-tool="highlighter"] .card-resize,
+#canvas-files[data-ink-tool="eraser"] .card-resize {
+  display: none;
+}
+
+/* Resized notes, links and audio: the box is set from JS; what's inside
+   fills it. A note's excerpt shows more or fewer lines; a link's image
+   takes the room above its band; audio's waveform stretches. */
+.file-card--link.is-sized .file-card__content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.file-card--link.is-sized .link-card__image {
+  flex: 1 1 0;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.file-card--link.is-sized:not(:has(.link-card__image)) .link-card__band {
+  flex: 1 1 auto;
+}
+
+.file-card--audio.is-sized .audio-waveform {
+  height: auto;
+  min-height: var(--space-6);
+}

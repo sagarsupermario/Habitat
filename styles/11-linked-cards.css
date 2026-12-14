@@ -1,0 +1,221 @@
+/* ---- Linked items (not saved to disk yet) ---- */
+
+/* A small link badge in the card's corner. */
+.linked-badge {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  z-index: 3;
+  width: var(--space-4);
+  height: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--space-2);
+  background-color: color-mix(in srgb, var(--color-white) 85%, transparent);
+  color: var(--color-gray-700);
+  pointer-events: none;
+}
+
+.linked-badge .material-symbols-rounded {
+  font-size: var(--icon-size-xs);
+}
+
+/* A linked image/video that can't be reached right now. */
+.file-card.is-unavailable .file-card__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background-color: var(--color-button-bg);
+}
+
+.unavailable__title {
+  font-family: var(--font-headline);
+  font-size: calc(var(--font-size-h4) * var(--headline-scale));
+  color: var(--color-gray-900);
+}
+
+.unavailable__note {
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  color: var(--color-gray-500);
+}
+
+/* ---- PDF card: first page + page count ---- */
+
+.pdf-card__placeholder {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  box-sizing: border-box;
+  text-align: center;
+  color: var(--color-gray-500);
+  background-color: var(--color-white);
+}
+
+.pdf-card__placeholder .material-symbols-rounded {
+  font-size: var(--space-6);
+}
+
+.pdf-card__title {
+  font-family: var(--font-headline);
+  font-size: calc(var(--font-size-h4) * var(--headline-scale));
+  color: var(--color-gray-900);
+}
+
+.pdf-card__pages {
+  position: absolute;
+  left: var(--space-1);
+  bottom: var(--space-1);
+  z-index: 3;
+  padding: 0 var(--space-1);
+  border-radius: var(--space-1);
+  background-color: var(--time-pill-bg);
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  line-height: 20px;
+  color: var(--ink-light);
+}
+
+.pdf-card__pages:empty {
+  display: none;
+}
+
+/* ---- Link card: preview image, then a band with title + site ---- */
+
+.file-card--link {
+  width: var(--card-fixed-width);
+}
+
+.link-card__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.91; /* the usual link-preview shape */
+  object-fit: cover;
+}
+
+.link-card__band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--card-color);
+  color: var(--card-ink);
+}
+
+.link-card__title {
+  font-family: var(--font-headline);
+  font-weight: var(--headline-weight);
+  font-size: calc(var(--font-size-h4) * var(--headline-scale));
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* No preview image: a taller colour band, like a note's headline. */
+.link-card--no-image .link-card__band {
+  min-height: calc(var(--space-6) * 3);
+  justify-content: space-between;
+  padding: var(--space-4);
+}
+
+.link-card--no-image .link-card__title {
+  font-size: calc(var(--font-size-h3) * var(--headline-scale));
+}
+
+.link-card__site {
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  opacity: 0.75;
+}
+
+/* ---- Opened PDF / link ---- */
+
+.focus-pdf {
+  display: block;
+  width: min(75vw, 960px);
+  height: calc(100vh - var(--side-panel-peek) - var(--space-6));
+  border: none;
+  border-radius: var(--card-radius);
+  background-color: var(--color-white);
+}
+
+.focus-link {
+  width: min(75vw, 720px);
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  background-color: var(--color-white);
+}
+
+.focus-link__image img {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  object-fit: cover;
+}
+
+.focus-link__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.focus-link__title {
+  font-family: var(--font-headline);
+  font-weight: var(--headline-weight);
+  font-size: calc(var(--font-size-h2) * var(--headline-scale));
+  color: var(--color-gray-900);
+}
+
+.focus-link__description {
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  line-height: 1.5;
+  color: var(--color-gray-700);
+}
+
+.focus-link__description:empty {
+  display: none;
+}
+
+.focus-link__url {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  color: var(--color-gray-500);
+}
+
+/* ---- Add → Link ---- */
+
+/* The address field (and, once pasted, its status and preview) sits in the
+   middle of the box, like the File tab's drop prompt. */
+.add-panel__link {
+  align-items: stretch;
+  justify-content: center;
+}
+
+.add-panel__link-status:empty {
+  display: none;
+}
+
+.add-panel__link-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(var(--space-6) * 2);
+  margin: 0 auto;
+  border-radius: var(--space-2);
+  object-fit: cover;
+}

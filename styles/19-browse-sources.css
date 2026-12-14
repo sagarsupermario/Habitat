@@ -1,0 +1,26 @@
+/* ===================== Browse: media, categories, sources ===================== */
+
+.browse-media .segmented {
+  width: 100%;
+}
+
+.browse-chips:empty {
+  display: none;
+}
+
+.browse-sources__keys {
+  align-self: center;
+  font-size: var(--compact-detail-size);
+}
+
+/* Each result says where it's from. */
+.browse-tile__source {
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--font-label);
+  font-size: var(--compact-detail-size);
+  color: var(--color-gray-500);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

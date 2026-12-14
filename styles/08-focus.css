@@ -1,0 +1,92 @@
+/* ===================== Focus overlay ===================== */
+
+#focus-overlay[hidden] {
+  display: none;
+}
+
+#focus-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+#focus-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--overlay-scrim);
+  backdrop-filter: blur(var(--overlay-blur));
+  -webkit-backdrop-filter: blur(var(--overlay-blur));
+  opacity: 0;
+  transition: opacity var(--overlay-anim-duration) var(--overlay-anim-easing);
+}
+
+#focus-overlay.is-open #focus-backdrop {
+  opacity: 1;
+}
+
+/* The one native scroll container — scrolling it is what reveals the panel
+   sitting right below the media in normal document flow, so they move
+   together for free instead of two elements being transformed in lockstep. */
+#focus-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+}
+
+/* Sized so, at rest (scrollTop 0), the media fills the window with just
+   --side-panel-peek worth of the panel (its handle + "File info") already
+   visible at the bottom — scrolling down reveals the rest of the panel. */
+#focus-stage {
+  width: 100%;
+  height: calc(100vh - var(--side-panel-peek));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The centered media/markdown content pops in from slightly smaller + faded,
+   rather than just appearing — scoped to the stage's direct child so it
+   doesn't fight with that child's own sizing/transform (e.g. audio's 1.5x
+   scale). */
+#focus-stage > * {
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity var(--overlay-anim-duration) var(--overlay-anim-easing),
+    transform var(--overlay-anim-duration) var(--overlay-anim-easing);
+}
+
+#focus-overlay.is-open #focus-stage > * {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Audio's expanded state grows the card + waveform for presence, but
+   deliberately does NOT transform-scale the whole card — that was scaling
+   the controls row right along with it, making audio's play/pause button
+   bigger than video's despite sharing the exact same markup/class. */
+.focus-audio-scale {
+  width: 480px;
+}
+
+.audio-waveform--expanded {
+  height: 96px;
+}
+
+#focus-stage .file-card {
+  position: relative;
+}
+
+.focus-image {
+  display: block;
+  border-radius: var(--card-radius);
+}
+
+.focus-markdown {
+  position: relative;
+  width: min(75vw, 640px);
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: var(--space-4);
+  border-radius: var(--card-radius);
+  background-color: var(--color-white);
+}

@@ -1,0 +1,598 @@
+/* ===================== Anchored panel (Add / Workspace) ===================== */
+/* A dropdown below the button that opened it, over a blurred backdrop. No
+   border and no close button — clicking outside (or Escape) closes it. */
+
+#panel-backdrop[hidden],
+#anchored-panel[hidden] {
+  display: none;
+}
+
+#panel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background-color: var(--overlay-scrim);
+  backdrop-filter: blur(var(--overlay-blur));
+  -webkit-backdrop-filter: blur(var(--overlay-blur));
+  opacity: 0;
+  transition: opacity var(--overlay-anim-duration) var(--overlay-anim-easing);
+}
+
+#panel-backdrop.is-open {
+  opacity: 1;
+}
+
+#anchored-panel {
+  position: fixed;
+  z-index: 41;
+  box-sizing: border-box;
+  overflow-y: auto; /* max-height is set from JS to fit below the button */
+  background-color: var(--color-white);
+  border-radius: var(--card-radius);
+  box-shadow: var(--subtle-shadow);
+  padding: var(--space-4);
+  opacity: 0;
+  transform: scale(0.96) translateY(-4px);
+  transition: opacity var(--overlay-anim-duration) var(--overlay-anim-easing),
+    transform var(--overlay-anim-duration) var(--overlay-anim-easing);
+}
+
+/* Opening upward (from a bottom button): it rises into place instead. */
+#anchored-panel.is-above:not(.is-open) {
+  transform: scale(0.96) translateY(4px);
+}
+
+#anchored-panel.is-open {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* ---- Shared panel building blocks ---- */
+
+/* ---- Chips (src/ui/chip.js) ----
+   The one small rounded control for choosing, switching and tags — Filter,
+   Organize, Browse, Settings, tags. Off: soft grey. On (aria-pressed): dark.
+   Disabled: faded. A number inside (.chip__count) is quieter than its label. */
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0);
+  max-width: 100%;
+  height: var(--chip-height);
+  padding: 0 var(--space-2);
+  box-sizing: border-box;
+  border: none;
+  border-radius: var(--button-radius);
+  background-color: var(--color-off-white);
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  color: var(--color-gray-700);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--hover-transition-duration) var(--hover-transition-easing),
+    color var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+button.chip:hover:not(:disabled) {
+  background-color: var(--color-button-bg);
+  color: var(--color-gray-900);
+}
+
+.chip[aria-pressed="true"],
+button.chip[aria-pressed="true"]:hover {
+  background-color: var(--color-gray-900);
+  color: var(--color-white);
+}
+
+.chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.chip__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip__count {
+  color: var(--color-gray-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip[aria-pressed="true"] .chip__count {
+  color: var(--color-gray-300);
+}
+
+.chip__icon {
+  font-size: var(--icon-size-xs);
+}
+
+/* A tag isn't a button: plain text, and its × sits closer to the edge. */
+.chip--tag {
+  cursor: default;
+}
+
+.chip--tag:has(.remove-button) {
+  padding-right: var(--space-0);
+}
+
+/* The small round × — on tags, and on comments in the details panel. */
+.remove-button {
+  width: var(--badge-size);
+  height: var(--badge-size);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-gray-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.remove-button:hover {
+  color: var(--color-gray-900);
+}
+
+.remove-button .material-symbols-rounded {
+  font-size: var(--icon-size-xs);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* A heading with ← before it (a panel opened from another one). */
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: calc(var(--space-1) * -1); /* the arrow's glyph lines up with the panel's edge */
+}
+
+.panel-heading {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-weight: var(--headline-weight);
+  font-size: calc(var(--font-size-h3) * var(--headline-scale));
+  line-height: 1.2;
+  color: var(--color-gray-900);
+}
+
+/* The one small-text style for labels, hints, switches and status lines. */
+.ui-label {
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  color: var(--color-gray-700);
+}
+
+/* Grey 32px button with dark text; white (lifted by the subtle shadow, so it
+   doesn't vanish into the white panel) on hover. */
+.panel-button {
+  flex: 0 0 auto;
+  height: var(--button-size);
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--button-radius);
+  background-color: var(--color-button-bg);
+  color: var(--color-gray-900);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--hover-transition-duration) var(--hover-transition-easing),
+    box-shadow var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.panel-button:hover {
+  background-color: var(--color-button-bg-hover);
+  box-shadow: var(--subtle-shadow);
+}
+
+.panel-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Plain grey text, no box — secondary actions ("+ Add field", "Choose a different file"). */
+.text-button {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  color: var(--color-gray-500);
+  cursor: pointer;
+  transition: color var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.text-button:hover {
+  color: var(--color-gray-900);
+}
+
+.panel-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.panel-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.panel-status:empty {
+  display: none;
+}
+
+/* Two-option switch (Note / File). */
+.segmented {
+  position: relative;
+  display: flex;
+  height: var(--button-size);
+  padding: var(--segment-inset);
+  box-sizing: border-box;
+  border-radius: var(--button-radius);
+  background-color: var(--color-button-bg);
+}
+
+/* The white selection: one piece that slides to the chosen option. Inset
+   from the grey track by --segment-inset, so grey shows all round it. */
+.segmented__indicator {
+  position: absolute;
+  top: var(--segment-inset);
+  bottom: var(--segment-inset);
+  left: var(--segment-inset);
+  width: calc((100% - var(--segment-inset) * 2) / var(--segment-count, 2));
+  border-radius: calc(var(--button-radius) - var(--segment-inset));
+  background-color: var(--color-white);
+  box-shadow: var(--subtle-shadow);
+  transform: translateX(calc(var(--segment-index, 0) * 100%));
+  transition: transform var(--overlay-anim-duration) var(--view-transition-easing);
+}
+
+.segmented__option {
+  position: relative; /* above the indicator */
+  flex: 1 1 0;
+  min-width: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: color var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.segmented__option.is-active {
+  color: var(--color-gray-900);
+}
+
+/* "Field name / Value" pair — Add panel and side panel. */
+.add-field__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+/* ---- Add panel ---- */
+
+.add-panel {
+  width: var(--panel-width-add);
+}
+
+/* Note editor / drop zone — the same fixed height in both modes, so
+   switching doesn't make the panel jump. */
+.add-panel__content {
+  height: var(--add-panel-content-height);
+}
+
+.add-panel__editor {
+  height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: var(--space-2);
+  border-radius: var(--button-radius);
+  background-color: var(--color-off-white);
+}
+
+/* The whole grey area is clickable to start typing, not just the first line. */
+.add-panel__editor .markdown-content,
+.add-panel__editor .ProseMirror {
+  min-height: 100%;
+}
+
+.add-panel__dropzone {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--button-radius);
+  background-color: var(--color-off-white);
+  text-align: center;
+  transition: background-color var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.add-panel__dropzone.is-dragover {
+  background-color: var(--color-gray-200);
+}
+
+.add-panel__preview .text-button {
+  align-self: center;
+}
+
+.add-panel__preview-name {
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  color: var(--color-gray-900);
+  word-break: break-all;
+}
+
+/* Metadata: 2 columns (First/Last name, Title/Date, Medium/Location),
+   Description and custom fields full width. */
+.add-panel__fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2) var(--space-3);
+}
+
+.field-group--wide {
+  grid-column: 1 / -1;
+}
+
+/* ---- Workspace panel ---- */
+
+.workspace-panel {
+  width: var(--panel-width-workspace);
+}
+
+.workspace-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.workspace-list__empty {
+  color: var(--color-gray-500);
+}
+
+/* Each folder is a small card: off-white on the white panel. */
+.workspace-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
+  border-radius: var(--button-radius);
+  background-color: var(--color-off-white);
+}
+
+.workspace-row.is-missing {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-gray-200);
+}
+
+.workspace-row__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.workspace-row__name,
+.workspace-row__path {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.workspace-row__name {
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  color: var(--color-gray-900);
+}
+
+.workspace-row__path,
+.workspace-row__count {
+  color: var(--color-gray-500);
+}
+
+.workspace-row__count {
+  flex: 0 0 auto;
+}
+
+.workspace-row.is-missing .workspace-row__name {
+  color: var(--color-gray-500);
+}
+
+.workspace-row__remove,
+.panel-back {
+  flex: 0 0 auto;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: none;
+  border-radius: var(--button-radius);
+  background: none;
+  color: var(--color-gray-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--hover-transition-duration) var(--hover-transition-easing),
+    color var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.workspace-row__remove:hover,
+.panel-back:hover {
+  background-color: var(--color-button-bg);
+  color: var(--color-gray-900);
+}
+
+.workspace-row__remove .material-symbols-rounded,
+.panel-back .material-symbols-rounded {
+  font-size: var(--icon-size-small);
+}
+
+/* ---- Filter panel ---- */
+
+.filter-panel {
+  width: var(--panel-width-filter);
+}
+
+.filter-panel__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.filter-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.filter-panel__empty {
+  color: var(--color-gray-500);
+}
+
+.filter-active:empty {
+  display: none;
+}
+
+.filter-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.filter-section__title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.filter-section__title,
+.filter-section__note {
+  color: var(--color-gray-500);
+}
+
+.filter-section__value {
+  color: var(--color-gray-900);
+}
+
+.filter-section__note:empty {
+  display: none;
+}
+
+.filter-chips .text-button {
+  align-self: center;
+}
+
+.filter-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.filter-picker__suggestions:empty {
+  display: none;
+}
+
+/* ---- Date range: histogram above a two-handle slider ---- */
+
+.date-histogram {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--line);
+  height: var(--space-5);
+}
+
+.date-histogram__bar {
+  flex: 1 1 0;
+  border-radius: var(--radius-hair);
+  background-color: var(--color-gray-200);
+}
+
+.date-histogram__bar.is-in {
+  background-color: var(--color-gray-500);
+}
+
+.date-slider {
+  position: relative;
+  height: var(--space-4);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.date-slider__track,
+.date-slider__fill {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  border-radius: var(--radius-hair);
+  transform: translateY(-50%);
+}
+
+.date-slider__track {
+  left: 0;
+  right: 0;
+  background-color: var(--color-gray-200);
+}
+
+.date-slider__fill {
+  background-color: var(--color-gray-700);
+}
+
+.date-slider__thumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--color-white);
+  box-shadow: 0 0 0 1px var(--color-gray-300), var(--subtle-shadow);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+}
+
+.date-slider__ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-gray-500);
+}
+
+/* Small dot on the Filter button while any filter is on. */
+.icon-button.has-active-filters {
+  position: relative;
+}
+
+.icon-button.has-active-filters::after {
+  content: '';
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  width: var(--space-1);
+  height: var(--space-1);
+  border-radius: 50%;
+  background-color: var(--color-gray-700);
+}

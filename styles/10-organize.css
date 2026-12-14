@@ -1,0 +1,349 @@
+/* ---- Organize panel (magic wand) ---- */
+
+.organize-panel {
+  width: var(--panel-width-organize);
+}
+
+.organize-panel__prompt {
+  min-height: calc(var(--button-size) * 3);
+}
+
+.organize-panel__arrange {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* What the model is doing, one quiet line per step; the latest is darker. */
+.organize-steps {
+  display: flex;
+  flex-direction: column;
+}
+
+.organize-steps:empty {
+  display: none;
+}
+
+.organize-steps__line {
+  color: var(--color-gray-500);
+  line-height: 1.6;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.organize-steps__line.is-current {
+  color: var(--color-gray-900);
+}
+
+/* ---- Organize running: light blue shimmer ----
+   While Organize works, a soft band of the accent light blue sweeps across the
+   cards it's organizing — every card, or just the selected ones
+   (.is-organizing-some + .is-organizing-target, set from organize-panel.js) —
+   bottom left → top right, and across the current step's text (left → right).
+   On cards it's the ::before layer (::after is the filtered-out veil), lifted
+   above the card's contents.
+   The gradient is three times the element's size and slides by its position,
+   so the band enters, passes and leaves, then pauses before the next sweep. */
+:root {
+  --shimmer-color: var(--color-organize);
+  --shimmer-duration: 2.4s;
+}
+
+/* List view's preview tiles shimmer too. */
+.is-organizing .list-preview {
+  position: relative;
+}
+
+.is-organizing:not(.is-organizing-some) .file-card::before,
+.is-organizing:not(.is-organizing-some) .list-preview::before,
+.is-organizing-some .is-organizing-target .file-card::before,
+.is-organizing-some .is-organizing-target .list-preview::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* over the contents; under the filtered-out veil (z-index 2) */
+  pointer-events: none;
+  background-image: linear-gradient(
+    45deg, /* runs bottom left → top right */
+    transparent 35%,
+    var(--shimmer-color) 50%,
+    transparent 65%
+  );
+  background-size: 300% 300%;
+  animation: shimmer-diagonal var(--shimmer-duration) ease-in-out infinite;
+}
+
+@keyframes shimmer-diagonal {
+  0% { background-position: 100% 0%; }   /* band off the bottom-left corner */
+  70%, 100% { background-position: 0% 100%; } /* past the top right, then a pause */
+}
+
+/* The step's text is painted with the gradient: dark ink with a light blue band. */
+.organize-steps__line.is-current {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-gray-900) 35%,
+    var(--shimmer-color) 50%,
+    var(--color-gray-900) 65%
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer-across var(--shimmer-duration) ease-in-out infinite;
+}
+
+@keyframes shimmer-across {
+  0% { background-position: 100% 0; }
+  70%, 100% { background-position: 0% 0; }
+}
+
+/* Reduce motion (macOS Accessibility → Display): every transition and
+   animation in the app becomes instant, not just the shimmer below. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-organizing .file-card::before,
+  .is-organizing .list-preview::before,
+  .organize-steps__line.is-current {
+    animation: none;
+  }
+}
+
+.organize-panel__error {
+  color: var(--color-gray-900);
+}
+
+.organize-panel__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.organize-panel__footer .text-button {
+  align-self: center;
+}
+
+/* ---- Settings panel (logo) ---- */
+
+.settings-panel {
+  width: var(--panel-width-settings);
+}
+
+/* Sources needs room for a key box beside its source's name. */
+.settings-panel:has(.source-groups) {
+  width: var(--panel-width-settings-wide);
+}
+
+/* Category sidebar | divider line | the chosen category's settings. */
+.settings-layout {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-3);
+  min-height: calc(var(--space-6) * 5); /* so switching categories doesn't make the panel jump much */
+}
+
+.settings-nav {
+  flex: 0 0 var(--settings-nav-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+
+.settings-nav__item {
+  height: var(--button-size);
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--button-radius);
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  color: var(--color-gray-700);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--hover-transition-duration) var(--hover-transition-easing),
+    color var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.settings-nav__item:hover,
+.settings-nav__item.is-active {
+  background-color: var(--topic-bg);
+  color: var(--color-gray-900);
+}
+
+.settings-divider {
+  flex: 0 0 1px;
+  background-color: var(--structure-line);
+}
+
+.settings-details {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.settings-details__title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: var(--font-size-body);
+  color: var(--color-gray-900);
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.settings-status {
+  color: var(--color-gray-500);
+}
+
+/* Settings → Sources: a medium's name, then its categories' boxes
+   (.check-group), one under another. */
+.source-medium:not(:first-child) {
+  margin-top: var(--space-2);
+}
+
+.source-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* A key box beside its source: small, the row's height; the source's name
+   keeps at least half the row. */
+.source-key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0);
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
+}
+
+.source-key .field-input.source-key__input {
+  width: 8em;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--space-4);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-inner);
+  font-family: var(--font-label);
+  font-size: var(--font-size-label); /* the list's size */
+}
+
+.source-key .workspace-row__remove {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.settings-warning {
+  color: var(--color-gray-900);
+}
+
+/* Hover info (attachInfo in src/ui/util.js): a small white pill under a control
+   saying what it does — in place of grey description lines in Settings and
+   Organize. Fades up like the toasts; never takes the pointer. */
+.info-pill {
+  position: fixed;
+  z-index: 1000;
+  max-width: 360px; /* most hints fit on one line */
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-white);
+  box-shadow: var(--subtle-shadow);
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  line-height: 1.4;
+  color: var(--color-gray-700);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(calc(var(--space-0) * -1));
+  transition: opacity var(--hover-transition-duration) var(--hover-transition-easing),
+    transform var(--hover-transition-duration) var(--hover-transition-easing);
+}
+
+.info-pill.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- Organize preview pop-up (bottom-left, just above the Organize button) ---- */
+
+.organize-preview {
+  position: fixed;
+  left: var(--controls-padding);
+  bottom: calc(var(--controls-padding) + var(--button-size) + var(--space-2));
+  z-index: 60;
+  width: var(--organize-preview-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  box-sizing: border-box;
+  border-radius: var(--button-radius);
+  background-color: var(--color-white);
+  box-shadow: var(--subtle-shadow);
+  opacity: 0;
+  transform: translateY(var(--space-1));
+  transition: opacity var(--overlay-anim-duration) var(--overlay-anim-easing),
+    transform var(--overlay-anim-duration) var(--overlay-anim-easing);
+}
+
+.organize-preview.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.organize-preview__summary {
+  max-height: 9em;
+  overflow-y: auto;
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  line-height: 1.5;
+  color: var(--color-gray-900);
+}
+
+.organize-preview__hint {
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  color: var(--color-gray-500);
+}
+
+.organize-preview__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.organize-preview__actions .text-button {
+  align-self: center;
+}
+
+/* Why the AI placed a card / row here (preview only). */
+.file-card__caption-reason,
+.list-row__reason {
+  margin-top: var(--space-1);
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  line-height: 1.4;
+  font-style: italic;
+  color: var(--color-gray-700);
+}

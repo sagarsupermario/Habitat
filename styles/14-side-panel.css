@@ -1,0 +1,294 @@
+/* ===================== Side panel ===================== */
+
+/* Sits in normal document flow right after #focus-stage, centered — part of
+   the one page #focus-scroll scrolls, not a separately-positioned/dragged
+   element. #focus-stage's height already reserves --side-panel-peek worth
+   of initial visibility for it; scrolling the page reveals the rest. */
+#side-panel {
+  width: var(--side-panel-width);
+  margin: 0 auto var(--space-6); /* room below the card when scrolled to the end */
+  background-color: var(--color-white);
+  border-radius: var(--card-radius);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  /* Rises and fades in with the media, and leaves with it on close. */
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity var(--overlay-anim-duration) var(--overlay-anim-easing),
+    transform var(--overlay-anim-duration) var(--overlay-anim-easing);
+}
+
+#focus-overlay.is-open #side-panel {
+  opacity: 1;
+  transform: none;
+}
+
+/* Exactly the strip that shows at rest (--side-panel-peek), with the arrow
+   centred in it — so only the arrow peeks up, and the details start just
+   below the bottom of the window. */
+.side-panel__handle {
+  flex: 0 0 auto;
+  height: var(--side-panel-peek);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.side-panel__handle .material-symbols-rounded {
+  font-size: var(--icon-size-small);
+  color: var(--color-gray-500);
+  line-height: 1;
+}
+
+/* Two equal halves: the details (title, author, …, tags) on the left, the
+   description on the right. */
+.side-panel__body {
+  padding: var(--space-1) var(--space-6) var(--space-6); /* starts just past the peek strip; 48px from the card's sides and bottom */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.side-panel__details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* A detail: small Helvetica label over a larger Petrona value. In the left
+   column, a hairline separates each from the next. */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  min-width: 0;
+}
+
+.side-panel__details > .detail {
+  padding: var(--space-2) 0;
+  border-bottom: var(--line) solid var(--line-color);
+}
+
+.side-panel__details > .detail:first-child {
+  padding-top: 0;
+}
+
+.detail--description {
+  padding-top: 0;
+}
+
+.detail__label {
+  font-family: var(--font-label);
+  font-weight: 400;
+  font-size: var(--font-size-label);
+  color: var(--color-gray-500);
+}
+
+.detail__value {
+  font-family: var(--font-headline);
+  font-weight: var(--headline-weight);
+  font-size: calc(var(--font-size-h4) * var(--headline-scale));
+  line-height: 1.35;
+  color: var(--color-gray-900);
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.detail__value--multiline {
+  white-space: pre-wrap;
+}
+
+/* Blank values: a grey "—", or a hint such as an image's pixel size. */
+.detail__value.is-empty {
+  color: var(--color-gray-500);
+}
+
+.detail__value[contenteditable="true"] {
+  outline: none;
+  margin: -3px calc(-1 * var(--space-1));
+  padding: var(--space-hair) var(--space-1);
+  border: var(--line) solid var(--line-color);
+  border-radius: var(--button-radius);
+  background-color: var(--color-white);
+}
+
+/* "+ Add field": the last section of the details, with no line under it —
+   a button, then a field name and a value typed as two chips. */
+.side-panel__details > .detail--add-field {
+  border-bottom: none;
+}
+
+.detail--add-field > .text-button {
+  align-self: flex-start;
+  height: var(--chip-height);
+}
+
+/* A name taken by a built-in field: outlined in grey, with the reason on
+   hover (title). */
+.detail-tags__input.is-invalid {
+  box-shadow: inset 0 0 0 var(--line) var(--color-gray-700);
+}
+
+.detail-tags {
+  padding-top: var(--space-0); /* a .chip-row */
+}
+
+/* "+ Add tag" sits on the chips' centre line, as tall as a chip. */
+.detail-tags > .text-button {
+  align-self: center;
+  height: var(--chip-height);
+}
+
+/* Typing a new tag: the input is a chip (.chip) — no border or focus
+   ring, just the pill and a caret; it widens as you type (size attribute). */
+.detail-tags__input {
+  box-sizing: border-box;
+  width: auto;
+  padding: 0 var(--space-2);
+  border: none;
+  outline: none;
+  font-family: var(--font-label);
+  font-size: var(--font-size-label);
+  color: var(--color-gray-900);
+}
+
+.detail-tags__input::placeholder {
+  color: var(--color-gray-500);
+}
+
+/* ---- File info: ⓘ button in the screen's top-left corner ---- */
+
+/* Where the toolbar's first button sits; fades in and out with the overlay. */
+.focus-info {
+  position: fixed;
+  top: var(--controls-padding);
+  left: var(--controls-padding);
+  z-index: 1;
+  opacity: 0;
+  transition: opacity var(--overlay-anim-duration) var(--overlay-anim-easing);
+}
+
+#focus-overlay.is-open .focus-info {
+  opacity: 1;
+}
+
+.focus-info__button.is-active {
+  background-color: var(--color-button-bg-hover);
+}
+
+/* Opens below the button, its left edge on the button's. */
+.focus-info__popover {
+  position: absolute;
+  top: calc(var(--button-size) + var(--space-1));
+  left: 0;
+  z-index: 2;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--card-radius);
+  background-color: var(--color-white);
+  box-shadow: var(--subtle-shadow); /* the same quiet lift as Search and the other panels */
+}
+
+.focus-info__popover[hidden] {
+  display: none;
+}
+
+/* Each field: a label (.detail__label, as under the media) with its value
+   just underneath. Values wrap — paths and URLs are long. */
+.focus-info__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+
+.focus-info__value {
+  font-family: var(--font-ui);
+  font-size: var(--font-size-label);
+  color: var(--color-gray-900);
+  overflow-wrap: anywhere;
+}
+
+/* The address also opens the file or page on click. */
+.focus-info__address-link {
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  line-height: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-gray-200);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.focus-info__address-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.focus-info__actions {
+  margin-top: var(--space-2);
+  align-items: center;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field-label {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: var(--font-size-body);
+  color: var(--color-gray-900);
+}
+
+.field-input,
+.field-textarea {
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  letter-spacing: 1%;
+  color: var(--color-gray-700);
+  background-color: var(--color-white);
+  border: var(--line) solid var(--line-color);
+  border-radius: var(--button-radius);
+  padding: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Placeholder text everywhere (Search, Link, Image URL, ...) and the Add
+   form's smart-default values share one lighter tone. opacity: 1 because
+   some engines dim placeholders on top of their colour. */
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-gray-500);
+  opacity: 1;
+}
+
+.field-input.is-prefilled {
+  color: var(--color-gray-500);
+}
+
+.field-input {
+  height: var(--button-size);
+  padding: 0 var(--space-2);
+}
+
+.field-input:focus,
+.field-textarea:focus {
+  outline: none;
+  border-color: var(--color-gray-300);
+}
+
+.field-textarea {
+  resize: vertical;
+  min-height: calc(var(--button-size) * 2);
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-ui);
+}

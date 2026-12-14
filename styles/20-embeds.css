@@ -1,0 +1,48 @@
+/* ===================== YouTube / Vimeo ===================== */
+
+/* On the card: a round play mark over the still. */
+.link-card--video {
+  position: relative;
+}
+
+.link-card__play {
+  position: absolute;
+  top: calc(var(--space-6) * 1.2);
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--ink-dark) 60%, transparent);
+  color: var(--ink-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.link-card__play .material-symbols-rounded {
+  font-size: var(--icon-size);
+}
+
+/* Open: the site's player, 16:9, as large as fits above the details. */
+.focus-embed {
+  display: block;
+  width: min(75vw, calc((100vh - var(--side-panel-peek) - var(--space-6)) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: var(--card-radius);
+  background-color: var(--ink-dark);
+}
+
+/* The selection bar's colour swatches — the pen dock's dots (.ink-dock__swatch), inline. */
+.selection-bar__swatches {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-1);
+}
+
+.selection-bar__swatches[hidden],
+.selection-bar__swatches .ink-dock__swatch[hidden] {
+  display: none;
+}

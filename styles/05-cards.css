@@ -1,0 +1,110 @@
+/* ===================== File cards ===================== */
+
+/* The viewport: fills the window and never scrolls natively — panning and
+   zooming move .canvas-world inside it instead (see src/canvas.js). */
+#canvas-files {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#canvas-files.is-panning {
+  cursor: grabbing;
+}
+
+/* The fixed-size world every card sits on; its size and transform are set from JS. */
+.canvas-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Smooth glide for programmatic moves (e.g. jumping to a search result). */
+.canvas-world.is-animating {
+  transition: transform var(--view-transition-duration) var(--view-transition-easing);
+}
+
+.canvas-empty-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  color: var(--color-gray-500);
+}
+
+.canvas-empty-hint[hidden] {
+  display: none;
+}
+
+/* Placed at its saved x/y in the world (left/top set from JS). */
+.file-card-wrapper {
+  position: absolute;
+  /* Stacking: --card-z grows each time a card is dragged (set from JS), so
+     the last-moved card is on top. Cards matching active filters are lifted
+     above all the rest; a hovered card goes above everything. */
+  z-index: var(--card-z, 0);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+/* Matching an active filter: above every card that doesn't. */
+.file-card-wrapper.is-filter-match {
+  z-index: calc(var(--card-z, 0) + 50000);
+}
+
+/* Raised on hover so its caption isn't covered by a neighbouring card. */
+.file-card-wrapper:hover {
+  z-index: 100000;
+}
+
+/* Card halo (image, audio and note cards): blurs whatever lies behind the
+   area around the card — strongest right at its edge, fading to no blur
+   --card-halo-size away. Two crossed gradients in the mask make the fade (corners fade along
+   both). It sits before the card in paint order, so it only blurs cards
+   underneath, never its own image. */
+.file-card-wrapper--image::before,
+.file-card-wrapper--audio::before,
+.file-card-wrapper--markdown::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--card-halo-size) * -1);
+  pointer-events: none;
+  backdrop-filter: blur(var(--card-halo-blur));
+  -webkit-backdrop-filter: blur(var(--card-halo-blur));
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 var(--card-halo-size), #000 calc(100% - var(--card-halo-size)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--card-halo-size), #000 calc(100% - var(--card-halo-size)), transparent);
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--card-halo-size), #000 calc(100% - var(--card-halo-size)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--card-halo-size), #000 calc(100% - var(--card-halo-size)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Filtered out: off-white laid over the whole card (image, video, colours
+   and controls included) so it recedes; it can still be opened and moved. */
+.file-card-wrapper.is-filtered-out .file-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2; /* above video's overlaid controls */
+  pointer-events: none;
+  background-color: var(--filtered-out-overlay);
+}
+
+.file-card-wrapper.is-dragging {
+  cursor: grabbing;
+}
+
+.file-card-wrapper.is-dragging .file-card__caption {
+  opacity: 0 !important;
+}
